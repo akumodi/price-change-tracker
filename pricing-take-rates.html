@@ -132,7 +132,7 @@ let data=null,active=false,busy=false,generation=0,chartPath=[],view=null,visibl
 const tab=document.createElement('button');tab.id='view-pricing';tab.textContent='Pricing take rates';tab.setAttribute('aria-pressed','false');document.querySelector('.view-tabs').append(tab);
 for(const id of ['view-trends','view-impact']){const button=document.getElementById(id),original=button.onclick;button.onclick=e=>{active=false;panel.hidden=true;tab.classList.remove('active');tab.setAttribute('aria-pressed','false');original?.(e);};}
 tab.onclick=()=>{active=true;panel.hidden=false;for(const id of ['trends','impact']){document.getElementById(id+'-view').hidden=true;const b=document.getElementById('view-'+id);b.classList.remove('active');b.setAttribute('aria-pressed','false');}tab.classList.add('active');tab.setAttribute('aria-pressed','true');if(!data&&!busy)load();};
-function status(message,error=false){el('status').textContent=message;el('status').classList.toggle('wm-error',error);}
+function status(message,error=false){el('status').hidden=!message;el('status').textContent=message;el('status').classList.toggle('wm-error',error);}
 function levels(){el('levels').innerHTML=order.map((axis,i)=>`<label>Level ${i+1}<select data-wm-level="${i}">${labels.map((name,a)=>`<option value="${a}" ${a===axis?'selected':''}>${name}</option>`).join('')}</select></label>`).join('');}
 function controls(){
  el('population').textContent=data.site+(data.site==='UK'?' · B2C':'')+' · Non-SP · Non-Live';
@@ -181,7 +181,7 @@ async function load(){
  const requestedSite=state.site,ticket=++generation;busy=true;el('refresh').disabled=true;panel.setAttribute('aria-busy','true');status('Opening embedded weekly snapshot…');
  try{const next=state.demo?demo(requestedSite):await window.requestPricingModel(requestedSite);if(ticket!==generation)return;
   if(next.site!==requestedSite||!Array.isArray(next.weeks)||!next.weeks.length||!Array.isArray(next.dimensions)||next.dimensions.length!==6)throw Error('The weekly model returned an invalid dataset.');
-  data=next;controls();el('content').hidden=false;render();status(next.source.warning+(next.source.missingWeeks?.length?' '+next.source.missingWeeks.length+' weeks have no reporting rows.':''));el('refresh').textContent='Reload snapshot';
+  data=next;controls();el('content').hidden=false;render();status((next.site==='US'?'':next.source.warning)+(next.source.missingWeeks?.length?' '+next.source.missingWeeks.length+' weeks have no reporting rows.':''));el('refresh').textContent='Reload snapshot';
  }catch(e){if(ticket===generation)status((e.message||'Unable to load weekly model.')+(data?' Previously loaded values remain displayed.':''),true);}
  finally{busy=false;el('refresh').disabled=false;panel.removeAttribute('aria-busy');if(ticket!==generation&&active)load();}
 }
