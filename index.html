@@ -181,7 +181,7 @@ function normalize(rows,branch){const fields=branch==='revenue'?feeFields:branch
  return x;});}
 function matches(row,rules){return Object.entries(rules).every(([k,vals])=>!vals.length||vals.includes(row[k]));}
 function prior(s){const d=new Date(date(s));const m=d.getUTCMonth();d.setUTCFullYear(d.getUTCFullYear()-1);return d.getUTCMonth()===m?iso(+d):null;}
-function bucket(s,grain){const t=date(s);return grain==='weekly'?iso(t-((new Date(t).getUTCDay()+6)%7)*DAY):s;}
+function bucket(s,grain){const t=date(s);return grain==='weekly'?iso(t-new Date(t).getUTCDay()*DAY):s;}
 function strictSum(rows,key){return !rows.length||rows.some(r=>r[key]==null)?null:rows.reduce((a,r)=>a+r[key],0);}
 function value(rows,m,days){if(m.num){const n=strictSum(rows,m.num),d=strictSum(rows,m.den);return n===null||d===null||d===0?null:n/d*(m.factor||1);}const n=strictSum(rows,m.field);return n===null?null:n/(m.average?days:1);}
 function series(rows,key,opts){const m=metrics[key],filtered=rows.filter(r=>matches(r,opts.filters||{})),control=opts.control||{},hasControl=Object.keys(control).length>0;
@@ -665,7 +665,7 @@ function tree(data,rows,order,search=''){
 }
 function demo(site='US'){
  const dimensions=[['10001','10002'],['Sample category A','Sample category B'],['1','0'],['1','0'],['1','2'],['2','3']];
- const weeks=Array.from({length:12},(_,w)=>{const start=new Date(Date.UTC(2026,7,3+w*7)),end=new Date(+start+6*86400000),rows=[];
+ const weeks=Array.from({length:12},(_,w)=>{const start=new Date(Date.UTC(2026,7,2+w*7)),end=new Date(+start+6*86400000),rows=[];
   for(let cat=0;cat<2;cat++)for(let store=0;store<2;store++)for(let condition=0;condition<2;condition++){
    const gmv=Math.round((120000+cat*45000+store*13000)*(1+.12*Math.sin(w*1.3+cat))),priced=cat===1&&w===4?gmv*.95:gmv,old=priced*(.11+store*.014+.004*Math.sin(w)),future=old+(cat===0?priced*.004:0);
    rows.push([cat,cat,cat,store,condition,cat,Math.round(gmv/70),Math.round(gmv/70),gmv,priced,old,future,cat===1?priced:0]);
@@ -679,7 +679,7 @@ panel.innerHTML=`<div class="section-heading"><div><div class="eyebrow">WEEKLY V
  <div id="wm-status" role="status" class="wm-status"></div><div id="wm-content" hidden>
  <section class="panel wm-controls" aria-label="Weekly model filters"><div class="wm-filter-row"><label>From week<select id="wm-from"></select></label><label>Through week<select id="wm-through"></select></label>${[[3,'Store status'],[4,'Condition'],[2,'FC status'],[5,'Value bucket']].map(([axis,name])=>`<label>${name}<select id="wm-filter-${axis}"></select></label>`).join('')}<button id="wm-reset" class="quiet">Reset filters</button></div>
  <div class="wm-context"><span id="wm-source" class="hint"></span><span id="wm-population" class="count-badge"></span></div>
- <details class="methodology"><summary>Model basis &amp; data status</summary><p id="wm-method">Variable fees only. The build reconstructs item price, shipping, tax and other amounts in plan USD, then prices weekly groups using old and proposed schedules. Take rates are summed modeled fee dollars divided by common priced GMV. Fixed per-order fees and actual accounting revenue are excluded.</p><p id="wm-scope">Weeks run Monday–Sunday, including the first partial week. Filters select stored reporting groups; they do not reprice transactions. Pricing IDs are workbook mapping IDs, not leaf IDs. B2C/C2C and managed-seller splits are not present in this build. “No change” means identical variable schedules, not unchanged overall fees.</p><p id="wm-provenance"></p><p>The fixed Q1 workbook benchmark and reconciliation panel are not produced by this build and are not mixed into these results.</p></details></section>
+ <details class="methodology"><summary>Model basis &amp; data status</summary><p id="wm-method">Variable fees only. The build reconstructs item price, shipping, tax and other amounts in plan USD, then prices weekly groups using old and proposed schedules. Take rates are summed modeled fee dollars divided by common priced GMV. Fixed per-order fees and actual accounting revenue are excluded.</p><p id="wm-scope">Reporting weeks should run Sunday–Saturday, including the first partial week. Filters select stored reporting groups; they do not reprice transactions. Pricing IDs are workbook mapping IDs, not leaf IDs. B2C/C2C and managed-seller splits are not present in this build. “No change” means identical variable schedules, not unchanged overall fees.</p><p id="wm-provenance"></p><p>The fixed Q1 workbook benchmark and reconciliation panel are not produced by this build and are not mixed into these results.</p></details></section>
  <div id="wm-kpis" class="wm-kpis"></div>
  <section class="panel wm-chart-panel"><div class="section-heading"><div><h3 id="wm-chart-title">Weekly take rates · All selected groups</h3><p class="hint" id="wm-chart-caption"></p></div><div class="wm-legend"><span>━ Old</span><span>┄ Proposed</span><button id="wm-chart-reset" class="quiet">All selected groups</button></div></div><div id="wm-chart" class="wm-chart"></div><div id="wm-hover" role="status" class="wm-hover">Hover or focus a week for exact values.</div><details class="methodology"><summary>Weekly numbers</summary><div id="wm-weekly" class="wm-scroll"></div></details></section>
  <section class="panel wm-breakdown"><div class="section-heading"><div><h3>Pricing breakdown</h3><p class="hint">Expand a group or choose its weekly chart. All amounts in plan USD.</p></div><button id="wm-export">↓ Export rows</button></div><div class="wm-table-tools"><label>Find category or pricing ID<input id="wm-search" type="search" placeholder="Search pricing groups"></label><details class="wm-hierarchy"><summary>Customize breakdown</summary><div id="wm-levels"></div></details><span id="wm-result-count" class="hint"></span></div><div id="wm-table" class="wm-scroll"></div></section></div>`;
@@ -695,7 +695,8 @@ function levels(){el('levels').innerHTML=order.map((axis,i)=>`<label>Level ${i+1
 function controls(){
  el('population').textContent=data.site+(data.site==='UK'?' · B2C':'')+' · Non-SP · Non-Live';
  el('method').textContent='Variable fees only. The build pools item price, shipping, tax and other amounts into weekly schedule groups. '+(data.site==='UK'?'The fee basis is converted from plan USD to GBP for UK thresholds, then fees return to plan USD. Persisted rules apply R2 either to the excess or the full amount above threshold; proposed fees include the percentage platform fee. ':'')+'Take rates are summed old/proposed modeled fee dollars divided by common priced GMV, where both schedules are computable. Fixed per-order fees and actual accounting revenue are excluded.';
- el('scope').textContent='Weeks run Monday–Sunday, including the first partial week. Filters select stored reporting groups; they do not reprice transactions. Pricing IDs are mapping IDs, not leaf IDs. '+(data.site==='UK'?'This UK build includes B2C sellers only, classified on sale date; C2C is excluded. ':'B2C/C2C splits are not present in this build. ')+'Managed-seller splits are unavailable. “No change” means identical variable schedules, not unchanged overall fees.';
+ const sunday=data.weeks.every(w=>new Date(w[0]+'T00:00:00Z').getUTCDay()===0);
+ el('scope').textContent=(sunday?'Weeks run Sunday–Saturday, including partial boundary weeks.':'This saved model still uses Monday–Sunday totals. A Sunday–Saturday HDM rebuild and snapshot refresh are required; the stored totals have not been shifted.')+' Filters select stored reporting groups; they do not reprice transactions. Pricing IDs are mapping IDs, not leaf IDs. '+(data.site==='UK'?'This UK build includes B2C sellers only, classified on sale date; C2C is excluded. ':'B2C/C2C splits are not present in this build. ')+'Managed-seller splits are unavailable. “No change” means identical variable schedules, not unchanged overall fees.';
  for(const id of ['from','through'])el(id).innerHTML=data.weeks.map(w=>`<option value="${safe(w[0])}">${safe(w[1])} – ${safe(w[2])}</option>`).join('');
  const last=new Date(data.source.end+'T00:00:00Z'),monthEnd=new Date(Date.UTC(last.getUTCFullYear(),last.getUTCMonth()+1,0));
  if(last<monthEnd)last.setUTCDate(0);const first=new Date(Date.UTC(last.getUTCFullYear(),last.getUTCMonth(),1)).toISOString().slice(0,10),end=last.toISOString().slice(0,10),month=data.weeks.filter(w=>w[1]>=first&&w[2]<=end),chosen=month.length?month:data.weeks;
@@ -734,12 +735,19 @@ function chart(){
 function render(){if(!data)return;view=select(data,settings());const a=view.total,cards=[['Modeled GMV',compact(a[2]),num(a[0])+' sold items'],['Old modeled TR',pct(view.old),compact(a[3]>0?a[4]:null)+' variable FVF'],['Proposed modeled TR',pct(view.proposed),compact(a[3]>0?a[5]:null)+' variable FVF'],['Proposed change',bps(view.lift),pct(view.coverage)+' of modeled GMV priced']];
  el('kpis').innerHTML=cards.map(([name,value,note],i)=>`<div class="wm-kpi ${i===3?'wm-accent':''}"><span>${name}</span><strong>${value}</strong><small>${note}</small></div>`).join('');table();chart();
 }
+function calendarNote(){
+ let note=document.getElementById('wm-calendar-note');
+ if(!note){note=document.createElement('p');note.id='wm-calendar-note';note.className='hint';el('source').parentElement.after(note);}
+ const legacy=data.weeks.some(w=>new Date(w[0]+'T00:00:00Z').getUTCDay()!==0);
+ note.hidden=!legacy;
+ note.textContent='Sunday–Saturday weeks pending: this saved TR model still contains Monday–Sunday totals and requires an HDM rebuild.';
+}
 async function load(){
  if(busy)return;if(state.busy&&!state.demo){status('A metrics request is running. Choose Load weekly model when it finishes.');return;}
  const requestedSite=state.site,ticket=++generation;busy=true;el('refresh').disabled=true;panel.setAttribute('aria-busy','true');status('Opening weekly snapshot…');
  try{const next=state.demo?demo(requestedSite):await window.requestPricingModel(requestedSite);if(ticket!==generation)return;
   if(next.site!==requestedSite||!Array.isArray(next.weeks)||!next.weeks.length||!Array.isArray(next.dimensions)||next.dimensions.length!==6)throw Error('The weekly model returned an invalid dataset.');
-  data=next;controls();el('content').hidden=false;render();status((next.site==='US'?'':next.source.warning)+(next.source.missingWeeks?.length?' '+next.source.missingWeeks.length+' weeks have no reporting rows.':''));el('refresh').textContent='Reload snapshot';
+  data=next;controls();el('content').hidden=false;render();calendarNote();status((next.site==='US'?'':next.source.warning)+(next.source.missingWeeks?.length?' '+next.source.missingWeeks.length+' weeks have no reporting rows.':''));el('refresh').textContent='Reload snapshot';
  }catch(e){if(ticket===generation)status((e.message||'Unable to load weekly model.')+(data?' Previously loaded values remain displayed.':''),true);}
  finally{busy=false;el('refresh').disabled=false;panel.removeAttribute('aria-busy');if(ticket!==generation&&active)load();}
 }
