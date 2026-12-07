@@ -2,7 +2,7 @@
 
 [Open the dashboard](https://akumodi.github.io/price-change-tracker/).
 
-All three tracker views are retained: Metrics trends, Impact analysis and TR Monitor. The marketplace selector retains US and UK. This edition contains US data only; UK displays an explicit unavailable state and a prompt to update the UK deck.
+Metrics trends, Impact analysis and TR Monitor are retained, alongside an illustrative Launch validation sample. Launch validation uses labeled example rates; its upload control is disabled and it does not read snapshot data. The marketplace selector retains US and UK. This edition contains US data only; UK displays an explicit unavailable state and a prompt to update the UK deck.
 
 Metrics trends contains 2026 daily sales, listings and variable FVF data, plus comparison history only from 2025-11-01 through 2025-11-30 for calendar-year LY/YoY comparisons. Other prior-year dates remain unavailable. All 15 dimensions, date ranges, daily/weekly aggregation, control comparisons, chart axes, hover details and CSV exports run in the browser. The page opens on the latest completed month within the snapshot. Missing values remain gaps.
 
