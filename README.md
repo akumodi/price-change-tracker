@@ -1,43 +1,19 @@
-# Price change tracker
+# Price change tracker — US 2026 static snapshot
 
+[Open the dashboard](https://akumodi.github.io/price-change-tracker/).
 
-Two browser-only views are available: the original synthetic metrics demo and a complete US/UK modeled pricing snapshot. Neither page needs a database connection.
+All three tracker views are retained: Metrics trends, Impact analysis and TR Monitor. The marketplace selector retains US and UK. This edition contains US data only; UK displays an explicit unavailable state and a prompt to update the UK deck.
 
-## Pricing take rates — full snapshot
+Metrics trends contains 2026 daily sales, listings and variable FVF data. This available-data edition has no downloaded 2025 comparison history, so LY/YoY are unavailable. All 15 dimensions, date ranges, daily/weekly aggregation, control comparisons, chart axes, hover details and CSV exports run in the browser. The page opens on the latest completed month within the snapshot. Missing values remain gaps.
 
-[Open the public pricing take rates dashboard](https://akumodi.github.io/price-change-tracker/pricing-take-rates.html). No sign-in is required.
+TR Monitor contains the complete captured US weekly modeled FVF reporting groups. It uses stored old/proposed variable fees divided by common priced GMV. The model's own date coverage and build provenance appear in that view. Fixed per-order fees are excluded.
 
-Captured on 4 December 2026: US 130,512 reporting rows and UK 70,125 reporting rows, covering 1 January–29 November 2026 (48 weeks per marketplace). Includes all reporting groups returned by the weekly modeled FVF builds. These are modeled fees, not actual accounting revenue; candidate/unvalidated notices remain visible.
+Impact analysis contains the 29-slide US deck with left navigation and Previous/Next controls. Slides are a fixed source snapshot; dashboard filters do not alter them.
 
-Choose US or UK, use Full period or the week selectors, filter Store status / Condition / FC status / Value bucket, expand pricing groups, inspect weekly charts, and export displayed rows. The snapshot is fixed and does not update automatically.
+This is a frozen snapshot. The application contains no database credentials and makes no live HDM requests. Public data bundles are fetched from a versioned GitHub data branch and checked against SHA-256 hashes before use. Anyone with the link can download the underlying reporting aggregates. Updating requires a new export and publication. Date coverage and capture time are displayed in the dashboard.
 
-The standalone `pricing-take-rates.html` embeds the complete datasets and can also be opened offline.
+Captured daily coverage:
 
-
-## Explore the synthetic demo
-
-
-- Choose **Marketplace → US or UK**. UK provides GMV, sold items, sales ASP, active listings, new listings and ended listings. UK fee views are unavailable. Both marketplaces use synthetic data and USD labels. Switching resets filters/control/event settings and preserves the date range.
-
-
-- Opens with the last completed calendar month (Asia/Kolkata timezone), with synthetic charts already populated. Choose any date range or use **Last completed month** to return.
-- Compact filters and metric choices are always visible.
-- Choose daily or weekly aggregation.
-- Open a dimension menu, search/select values, then click **Apply filters**. Active filters appear as badges.
-- Enable comparison, add control rules, and click **Apply control**. Rules use AND across dimensions and OR across values; comparison is the remaining filtered population.
-- Switch between activity metrics and take rates/fees, with Overall, Variable and Per Order FVF, PL, Insertion and Feature fees. The fee selector appears immediately above the four revenue charts.
-- Set an optional price-change date, choose fitted/zero/indexed axes with rounded ticks and adaptive YoY scales, and hover to inspect CY, LY, YoY and control values.
-- Export displayed metrics or expand exact-value tables.
-
-
-Weekly rates use ratios of summed amounts. Net fee is gross fee minus credits. Fee and sales reporting dates differ, so take rates are period ratios, not matched-transaction rates. Overall FVF overlaps its components. Separate Subtitle/Reserve, overall revenue and tranche measures are not provided. LY uses the same calendar dates one year earlier. Missing values remain gaps. Control comparisons are descriptive, not causal.
-
-
-## Hosting
-
-
-The app is entirely contained in `index.html`; no build, backend or external libraries are required. GitHub Pages serves the root of `main`. Its Content Security Policy blocks outbound data connections. The original `index.html` contains synthetic data; `pricing-take-rates.html` contains the published modeled-data snapshot described above.
-
-
-The **Impact analysis** tab adds configurable pre/post periods and independent control/impacted group rules. It defaults to SP versus non-SP and includes control-adjusted GMV, an expected/actual chart with hover values, and gross-fee elasticity for the US synthetic data. UK supports GMV only. Prior-year comparison uses a 364-day weekday alignment in this view. Sample outcomes are invented to illustrate the calculations; no source business records or sizing projections are included.
-
+- Sales: 2026-02-15 through 2026-12-05 (294 dates).
+- Listings: 2026-03-08 through 2026-12-05 (273 dates).
+- Revenue: 2026-02-22 through 2026-12-05 (287 dates).
