@@ -4,7 +4,7 @@
 
 All three tracker views are retained: Metrics trends, Impact analysis and TR Monitor. The marketplace selector retains US and UK. This edition contains US data only; UK displays an explicit unavailable state and a prompt to update the UK deck.
 
-Metrics trends contains 2026 daily sales, listings and variable FVF data. This available-data edition has no downloaded 2025 comparison history, so LY/YoY are unavailable. All 15 dimensions, date ranges, daily/weekly aggregation, control comparisons, chart axes, hover details and CSV exports run in the browser. The page opens on the latest completed month within the snapshot. Missing values remain gaps.
+Metrics trends contains 2026 daily sales, listings and variable FVF data, plus comparison history only from 2025-11-01 through 2025-11-30 for calendar-year LY/YoY comparisons. Other prior-year dates remain unavailable. All 15 dimensions, date ranges, daily/weekly aggregation, control comparisons, chart axes, hover details and CSV exports run in the browser. The page opens on the latest completed month within the snapshot. Missing values remain gaps.
 
 TR Monitor contains the complete captured US weekly modeled FVF reporting groups. It uses stored old/proposed variable fees divided by common priced GMV. The model's own date coverage and build provenance appear in that view. Fixed per-order fees are excluded.
 
